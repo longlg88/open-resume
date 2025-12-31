@@ -1,12 +1,11 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSetDefaultScale } from "components/Resume/hooks";
 import {
   MagnifyingGlassIcon,
   ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 import { usePDF } from "@react-pdf/renderer";
-import dynamic from "next/dynamic";
 
 const ResumeControlBar = ({
   scale,
@@ -30,7 +29,7 @@ const ResumeControlBar = ({
 
   // Hook to update pdf when document changes
   useEffect(() => {
-    update();
+    update(document);
   }, [update, document]);
 
   return (
@@ -72,14 +71,27 @@ const ResumeControlBar = ({
 };
 
 /**
- * Load ResumeControlBar client side since it uses usePDF, which is a web specific API
+ * Client-side only wrapper for ResumeControlBar
  */
-export const ResumeControlBarCSR = dynamic(
-  () => Promise.resolve(ResumeControlBar),
-  {
-    ssr: false,
+export const ResumeControlBarCSR = (props: {
+  scale: number;
+  setScale: (scale: number) => void;
+  documentSize: string;
+  document: JSX.Element;
+  fileName: string;
+}) => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
   }
-);
+
+  return <ResumeControlBar {...props} />;
+};
 
 export const ResumeControlBarBorder = () => (
   <div className="absolute bottom-[var(--resume-control-bar-height)] w-full border-t-2 bg-gray-50" />

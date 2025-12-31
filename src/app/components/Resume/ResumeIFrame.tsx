@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Frame from "react-frame-component";
 import {
   A4_HEIGHT_PX,
@@ -111,11 +111,26 @@ const ResumeIframe = ({
 };
 
 /**
- * Load iframe client side since iframe can't be SSR
+ * Client-side only wrapper for ResumeIframe
  */
-export const ResumeIframeCSR = dynamic(() => Promise.resolve(ResumeIframe), {
-  ssr: false,
-});
+export const ResumeIframeCSR = (props: {
+  documentSize: string;
+  scale: number;
+  children: React.ReactNode;
+  enablePDFViewer?: boolean;
+}) => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  return <ResumeIframe {...props} />;
+};
 
 // PDFViewer is only used for debugging. Its size is quite large, so we make it dynamic import
 const DynamicPDFViewer = dynamic(

@@ -1,3 +1,5 @@
+"use client";
+import { useState, useEffect } from "react";
 import type { GeneralSetting } from "lib/redux/settingsSlice";
 import { PX_PER_PT } from "lib/constants";
 import {
@@ -6,7 +8,6 @@ import {
   type FontFamily,
 } from "components/fonts/constants";
 import { getAllFontFamiliesToLoad } from "components/fonts/lib";
-import dynamic from "next/dynamic";
 
 const Selection = ({
   selectedColor,
@@ -82,15 +83,26 @@ const FontFamilySelections = ({
 };
 
 /**
- * Load FontFamilySelections client side since it calls getAllFontFamiliesToLoad,
+ * Client-side only wrapper for FontFamilySelections since it calls getAllFontFamiliesToLoad,
  * which uses navigator object that is only available on client side
  */
-export const FontFamilySelectionsCSR = dynamic(
-  () => Promise.resolve(FontFamilySelections),
-  {
-    ssr: false,
+export const FontFamilySelectionsCSR = (props: {
+  selectedFontFamily: string;
+  themeColor: string;
+  handleSettingsChange: (field: GeneralSetting, value: string) => void;
+}) => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
   }
-);
+
+  return <FontFamilySelections {...props} />;
+};
 
 export const FontSizeSelections = ({
   selectedFontSize,
