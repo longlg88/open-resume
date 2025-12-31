@@ -1,10 +1,5 @@
-// Getting pdfjs to work is tricky. The following 3 lines would make it work
-// https://stackoverflow.com/a/63486898/7699841
-import * as pdfjs from "pdfjs-dist";
-// @ts-ignore
-import pdfjsWorker from "pdfjs-dist/build/pdf.worker.entry";
-pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
-
+// Getting pdfjs to work is tricky. We use dynamic import to avoid SSR issues with DOMMatrix.
+// pdfjs-dist 5.x requires browser APIs that don't exist in Node.js
 import type { TextItem as PdfjsTextItem } from "pdfjs-dist/types/src/display/api";
 import type { TextItem, TextItems } from "lib/parse-resume-from-pdf/types";
 
@@ -22,6 +17,11 @@ import type { TextItem, TextItems } from "lib/parse-resume-from-pdf/types";
  * }
  */
 export const readPdf = async (fileUrl: string): Promise<TextItems> => {
+  // Dynamic import to avoid SSR issues - pdfjs only loads on client side
+  const pdfjs = await import("pdfjs-dist");
+  // For pdfjs-dist 5.x, use unpkg CDN with mjs extension
+  pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
   const pdfFile = await pdfjs.getDocument(fileUrl).promise;
   let textItems: TextItems = [];
 

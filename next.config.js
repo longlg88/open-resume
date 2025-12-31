@@ -6,6 +6,8 @@ const nextConfig = {
   // the canvas package for webpack
   // https://github.com/mozilla/pdf.js/issues/16214
   output: 'standalone',
+  // Transpile ESM packages for Next.js 16 compatibility
+  transpilePackages: ['@react-pdf/renderer'],
   webpack: (config) => {
     // Setting resolve.alias to false tells webpack to ignore a module
     // https://webpack.js.org/configuration/resolve/#resolvealias
@@ -13,6 +15,8 @@ const nextConfig = {
     config.resolve.alias.encoding = false;
     return config;
   },
+  // Turbopack config for Next.js 16+
+  turbopack: {},
 };
 
 module.exports = nextConfig;

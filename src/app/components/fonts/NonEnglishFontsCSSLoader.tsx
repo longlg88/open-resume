@@ -6,6 +6,10 @@ const FontsZhCSR = dynamic(() => import("components/fonts/FontsZh"), {
   ssr: false,
 });
 
+const FontsKoCSR = dynamic(() => import("components/fonts/FontsKo"), {
+  ssr: false,
+});
+
 /**
  * Empty component to lazy load non-english fonts CSS conditionally
  *
@@ -13,12 +17,22 @@ const FontsZhCSR = dynamic(() => import("components/fonts/FontsZh"), {
  */
 export const NonEnglishFontsCSSLazyLoader = () => {
   const [shouldLoadFontsZh, setShouldLoadFontsZh] = useState(false);
+  const [shouldLoadFontsKo, setShouldLoadFontsKo] = useState(false);
 
   useEffect(() => {
-    if (getAllFontFamiliesToLoad().includes("NotoSansSC")) {
+    const fonts = getAllFontFamiliesToLoad();
+    if (fonts.includes("NotoSansSC")) {
       setShouldLoadFontsZh(true);
+    }
+    if (fonts.includes("NotoSansKR")) {
+      setShouldLoadFontsKo(true);
     }
   }, []);
 
-  return <>{shouldLoadFontsZh && <FontsZhCSR />}</>;
+  return (
+    <>
+      {shouldLoadFontsZh && <FontsZhCSR />}
+      {shouldLoadFontsKo && <FontsKoCSR />}
+    </>
+  );
 };
